@@ -1,15 +1,27 @@
-#build stage
-FROM golang:alpine AS builder
-WORKDIR /go/src/app
-COPY src/ .
-WORKDIR /go/src/app/auth/src/main
-RUN go get -v ./...
-RUN go build -o /go/bin/app -v ./...
+# build stage
+FROM golang:1.22-alpine AS builder
 
-#final stage
+WORKDIR /app
+
+# 1️⃣ انسخ go.mod بتاع main
+COPY src/main/go.mod src/main/go.sum ./
+
+# 2️⃣ انسخ authdb module (عشان replace)
+COPY src/authdb ./authdb
+
+# 3️⃣ حمّل dependencies
+RUN go mod download
+
+# 4️⃣ انسخ سورس كود main
+COPY src/main .
+
+# 5️⃣ build
+RUN go build -o app
+
+# runtime stage
 FROM alpine:latest
-RUN apk --no-cache add ca-certificates
-COPY --from=builder /go/bin/app /app
-ENTRYPOINT /app
-LABEL Name=auth Version=0.0.1
+WORKDIR /app
+COPY --from=builder /app/app .
 EXPOSE 8080
+CMD ["./app"]
+

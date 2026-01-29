@@ -2,7 +2,9 @@ version: "3.9"
 services:
   auth:
     restart: always
-    build: ./auth
+    build:
+      context: ./auth
+      dockerfile: Dockerfile
     depends_on:
       - db
     environment:

@@ -27,4 +27,5 @@ require (
 	gopkg.in/yaml.v2 v2.2.8 // indirect
 )
 
-replace github.com/abohmeed/auth/authdb => ../authdb
+replace github.com/abohmeed/auth/authdb => ./authdb
+
