@@ -1,27 +1,21 @@
-# build stage
-FROM golang:1.22-alpine AS builder
+FROM golang:1.20-alpine AS builder
 
-WORKDIR /app
+WORKDIR /app/src/main
 
-# 1️⃣ انسخ go.mod بتاع main
 COPY src/main/go.mod src/main/go.sum ./
-
-# 2️⃣ انسخ authdb module (عشان replace)
 COPY src/authdb ./authdb
-
-# 3️⃣ حمّل dependencies
 RUN go mod download
 
-# 4️⃣ انسخ سورس كود main
-COPY src/main .
+COPY src/main ./
 
-# 5️⃣ build
-RUN go build -o app
+RUN go build -o /out/auth-service .
 
-# runtime stage
-FROM alpine:latest
+FROM alpine:3.19
+
 WORKDIR /app
-COPY --from=builder /app/app .
-EXPOSE 8080
-CMD ["./app"]
 
+COPY --from=builder /out/auth-service ./auth-service
+
+EXPOSE 8080
+
+CMD ["./auth-service"]

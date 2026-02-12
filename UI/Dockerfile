@@ -1,8 +1,12 @@
-FROM node:17
-WORKDIR /usr/src/app
+FROM node:18-alpine
+
+WORKDIR /app
+
 COPY package*.json ./
-RUN npm install
+RUN npm install --production
+
 COPY . .
+
 EXPOSE 3000
-ENTRYPOINT ["node"]
-CMD [ "app.js" ]
+
+CMD ["npm", "start"]

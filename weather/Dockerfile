@@ -1,8 +1,14 @@
-FROM python:3.8-slim-buster
+FROM python:3.11-slim
+
 WORKDIR /app
-COPY requirements.txt requirements.txt
-RUN pip3 install -r requirements.txt
-COPY . .
+
+COPY requirements.txt ./
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+COPY main.py ./
+
+ENV PYTHONUNBUFFERED=1
+
 EXPOSE 5000
-ENTRYPOINT ["python3"]
-CMD [ "/app/main.py" ]
+
+CMD ["python3", "main.py"]
